@@ -39,6 +39,7 @@ Use the `bot` and `applications.commands` scopes. For this alert-only baseline, 
 - `/security status`
 - `/security enable` and `/security disable`
 - `/security logs`
+- `/security setlog channel:#security-logs`
 - `/whitelist add`, `/whitelist remove`, and `/whitelist list`
 
 Security configuration commands require Manage Server permission. The server owner is always trusted.
