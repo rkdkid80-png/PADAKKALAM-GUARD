@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node src/index.js",
+    "start": "node --max-old-space-size=128 src/index.js",
     "commands:deploy": "node src/deploy.js"
   },
   "dependencies": {
