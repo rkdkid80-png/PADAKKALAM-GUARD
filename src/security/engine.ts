@@ -94,7 +94,7 @@ export async function inspectAuditEvent(guild: Guild, entry: GuildAuditLogsEntry
   }
 
   const channel = await guild.channels.fetch(config.logChannelId).catch(() => null);
-  if (!channel?.isTextBased() || !("send" in channel)) return;
+  if (!channel?.isTextBased() || !("send" in channel) || typeof channel.send !== "function") return;
 
   const actor = entry.executor?.tag ?? (actorId ? "Unknown (" + actorId + ")" : "Unknown");
   const message = severity === "HIGH"
