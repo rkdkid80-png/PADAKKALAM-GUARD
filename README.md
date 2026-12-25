@@ -1,6 +1,6 @@
 # PADAKKALAM GUARD 👑
 
-A gold-and-black Discord security bot and dashboard for community servers. This first implementation provides audit-log signal monitoring, trusted users, incident history, Discord OAuth-protected overview access, and a responsive dashboard.
+A gold-and-black Discord security bot and dashboard for community servers. This first implementation provides multi-signal anti-nuke burst detection, trusted users, incident history, Discord OAuth-protected overview access, and a responsive dashboard.
 
 > **Important:** Discord audit events can be delayed or unavailable. Monitoring is best-effort, not a guarantee against attacks. This release records and alerts on suspicious signals; it does not automatically ban members or delete/restore server content.
 
@@ -44,7 +44,7 @@ Use the `bot` and `applications.commands` scopes. For this alert-only baseline, 
 Security configuration commands require Manage Server permission. The server owner is always trusted.
 
 ## Current limitations
-- The current protection engine records selected audit-log signals and sends an alert to a configured log channel. It does not automatically punish users.
+- The protection engine watches channel/role deletion, bans, kicks, webhook changes, server setting changes, bot additions, emoji/sticker deletion, and member prune audit events. It scores suspicious actions by actor over a rolling 15-second window and sends a HIGH-severity possible-nuke alert when the burst score is high. It records incidents and audit events. It does not automatically ban, kick, lock channels, or restore deleted content. Detection is best-effort: Discord audit logs may be delayed, missing, or attribute actions to integrations.
 - Dashboard data is read-only in this release.
 - Backups, lockdown controls, full configuration UI, and automated recovery are planned but are not implemented yet.
 - Message history, deleted messages, and attachments are not backed up.
