@@ -57,7 +57,6 @@ export async function inspectAuditEvent(guild: Guild, entry: GuildAuditLogsEntry
   const now = Date.now();
   const activity = assessActivity(guild.id, actorId, signal, now);
   const configuredThreshold = module?.threshold ?? 3;
-  const configuredWindow = (module?.windowSeconds ?? 15) * 1000;
   // Keep the actor-wide burst detector independent of per-module thresholds.
   const severity = activity.high || activity.count >= configuredThreshold ? "HIGH" : "MEDIUM";
   const reason = severity === "HIGH"
