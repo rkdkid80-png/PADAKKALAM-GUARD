@@ -22,5 +22,5 @@ export async function inspectAuditEvent(guild:Guild,entry:GuildAuditLogsEntry){
  const bucket=(recent.get(bucketKey)??[]).filter(t=>now-t<=windowMs);bucket.push(now);recent.set(bucketKey,bucket);
  const severity=bucket.length>=threshold?"HIGH":"MEDIUM";
  const incident=await db.securityIncident.create({data:{guildId:guild.id,actorId:entry.executorId??null,targetId:entry.targetId??null,action:signal.key,severity,reason:signal.label+" (audit log signal)",response:"ALERT_ONLY"}});
- if(config.logChannelId){const channel=await guild.channels.fetch(config.logChannelId).catch(()=>null);if(channel?.isTextBased()&&"send" in channel) await channel.send({content:"⚠️ **PADAKKALAM GUARD — Security signal**\n"+signal.label+"\nActor: "+(entry.executor?.tag??"Unknown")+"\nSeverity: "+severity+" · Incident: "+incident.id}).catch(()=>{});}
+ if(config.logChannelId){const channel=await guild.channels.fetch(config.logChannelId).catch(()=>null);if(channel?.isTextBased()) await channel.send({content:"⚠️ **PADAKKALAM GUARD — Security signal**\n"+signal.label+"\nActor: "+(entry.executor?.tag??"Unknown")+"\nSeverity: "+severity+" · Incident: "+incident.id}).catch(()=>{});}
 }
