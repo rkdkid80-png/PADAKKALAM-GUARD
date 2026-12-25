@@ -17,7 +17,18 @@ const WATCH = new Map([
 const windows = new Map();
 const cooldowns = new Map();
 const WINDOW_MS = 12000;
+let eventCounter = 0;
 export async function inspectAudit(entry, guild) {
+  eventCounter++;
+  if (eventCounter % 100 === 0) {
+    const cutoff = Date.now() - WINDOW_MS;
+    for (const [key, list] of windows) {
+      const fresh = list.filter(item => item.at >= cutoff);
+      if (fresh.length) windows.set(key, fresh);
+      else windows.delete(key);
+    }
+    if (cooldowns.size > 1000) cooldowns.clear();
+  }
   const signal = WATCH.get(entry.action);
   if (!signal) return;
   const [label, weight] = signal;
