@@ -1,50 +1,62 @@
 # PADAKKALAM GUARD 👑
 
-Premium Discord server security: audit-log-aware anti-nuke detection, raid signals, trusted principals, incident history, configuration backups, emergency lockdown and a live dashboard.
+A gold-and-black Discord security bot and dashboard for community servers. This first implementation provides audit-log signal monitoring, trusted users, incident history, Discord OAuth-protected overview access, and a responsive dashboard.
 
-> Security-first release note: Discord does not expose every action reliably or instantly. Detection is best-effort, audit-log attribution can be unavailable, and no automated response is guaranteed to stop an attack. The default response is alert + incident recording; destructive punishments are deliberately not enabled by default.
+> **Important:** Discord audit events can be delayed or unavailable. Monitoring is best-effort, not a guarantee against attacks. This release records and alerts on suspicious signals; it does not automatically ban members or delete/restore server content.
 
 ## Stack
 - Node.js 20+, TypeScript, discord.js v14, Express, Socket.IO
-- Prisma ORM with SQLite by default; PostgreSQL via DATABASE_URL
-- React, Vite, Tailwind CSS, Recharts, Framer Motion
+- Prisma ORM + SQLite by default
+- React, Vite, Tailwind CSS, Framer Motion, Lucide
 
-## Quick start
-1. Copy .env.example to .env and fill in Discord application credentials.
-2. Invite the bot with bot and applications.commands scopes. Grant View Audit Log, Manage Channels, Manage Roles, Ban Members, Kick Members, Manage Webhooks, and View Channels only when required by enabled modules.
-3. npm install
-4. npm run db:generate && npm run db:migrate
-5. npm run dev
+## Setup
+1. Create a Discord application and bot in the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Enable the bot and copy its token. Keep the token private.
+3. Add the OAuth2 redirect URL exactly as configured below.
+4. Copy `.env.example` to `.env`, then fill in the required values.
+5. Run `npm install`.
+6. Run `npm run db:generate` and `npm run db:migrate`.
+7. Run `npm run deploy:commands`.
+8. Run `npm run dev`.
 
-For production: npm run build && npm start.
-
-## Safety model
-- Owner identity is always protected and cannot be removed from trusted principals.
-- An incident needs corroborating signals before automated escalation.
-- Missing audit-log attribution never results in punishing an arbitrary member.
-- Lockdown records the exact overwrite values it changes and restores only those values.
-- Backup restore is additive/partial: it never deletes existing channels or roles.
-- Discord message history is not backed up; Discord does not provide a general way to restore deleted messages.
-- Configure the bot role below the server owner and above only the roles it must manage.
-
-## Commands
-/help, /ping, /security status|setup|enable|disable|lockdown|unlock|config|logs|test, /antinuke status|enable|disable, /whitelist add|remove|list|info, /backup create|list|preview|restore.
-
-Commands that change security state are restricted to the guild owner or configured security managers. See docs/SECURITY.md.
-
-## Dashboard
-The web app uses Discord OAuth2. Set DASHBOARD_BASE_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, and a strong SESSION_SECRET. The callback URL is DASHBOARD_BASE_URL/auth/discord/callback. Dashboard sessions use secure, HTTP-only cookies in production. Never commit .env.
+For production, use `npm run build && npm start` behind HTTPS.
 
 ## Environment
-See .env.example. SQLite is the default. For PostgreSQL, set a PostgreSQL DATABASE_URL and use the matching Prisma provider in prisma/schema.prisma before running migrations.
+- `DISCORD_TOKEN`: bot token.
+- `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`: application OAuth credentials.
+- `DISCORD_REDIRECT_URI`: for example `https://your-domain.example/auth/discord/callback`.
+- `DASHBOARD_BASE_URL`: dashboard origin, for example `https://your-domain.example`.
+- `SESSION_SECRET`: at least 32 random characters.
+- `DATABASE_URL`: SQLite default is `file:./dev.db`.
+
+The dashboard uses Discord OAuth2 `identify guilds` scopes. Its overview endpoint checks that the signed-in user owns the requested server or has Manage Server permission. Set `NODE_ENV=production` behind HTTPS so session cookies use the Secure flag. Never commit `.env`.
+
+## Bot invite permissions
+Use the `bot` and `applications.commands` scopes. For this alert-only baseline, start with View Channels and View Audit Log. Add permissions only when enabling a feature that needs them. Do not give Administrator just for convenience.
+
+## Current slash commands
+- `/ping`
+- `/security status`
+- `/security enable` and `/security disable`
+- `/security logs`
+- `/whitelist add`, `/whitelist remove`, and `/whitelist list`
+
+Security configuration commands require Manage Server permission. The server owner is always trusted.
+
+## Current limitations
+- The current protection engine records selected audit-log signals and sends an alert to a configured log channel. It does not automatically punish users.
+- Dashboard data is read-only in this release.
+- Backups, lockdown controls, full configuration UI, and automated recovery are planned but are not implemented yet.
+- Message history, deleted messages, and attachments are not backed up.
+- Audit-log attribution can be missing or identify an integration rather than a human.
 
 ## Scripts
-- npm run dev — API + bot + dashboard Vite development server
-- npm run build — production frontend and backend build
-- npm start — production server
-- npm run db:generate — Prisma client
-- npm run db:migrate — development migration
-- npm run deploy:commands — register slash commands
+- `npm run dev` — development server and bot
+- `npm run build` — compile backend and build dashboard
+- `npm start` — production server
+- `npm run db:generate` — generate Prisma client
+- `npm run db:migrate` — create/apply development migration
+- `npm run deploy:commands` — register global slash commands
+- `npm run typecheck` — TypeScript check
 
-## Current implementation scope
-The project includes a functioning baseline for security event detection, persistence, commands, OAuth dashboard APIs, live incident updates, backup snapshots, and additive restore. Discord permissions and API limitations apply. Review settings in a test server before enabling automatic responses.
+Read [docs/SECURITY.md](docs/SECURITY.md) before inviting the bot to a production server.
