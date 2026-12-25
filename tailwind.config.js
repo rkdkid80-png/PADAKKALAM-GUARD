@@ -1,0 +1,1 @@
+export default { content:["./dashboard/index.html","./dashboard/src/**/*.{ts,tsx}"], theme:{extend:{colors:{ink:"#080808",panel:"#101010",card:"#151515",gold:"#D4AF37",bright:"#FFD700",muted:"#A1A1AA"}},fontFamily:{sans:["Inter","ui-sans-serif","system-ui"]}}, plugins:[] };
